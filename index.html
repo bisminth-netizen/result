@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Urban Sustainability Dashboard — SDG 11</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #08090e;
+  --surface: #0f111a;
+  --card: #161b28;
+  --card-hover: #1c2235;
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.13);
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --muted: #536070;
+  --country-accent: #0fd4b8;
+  --sidebar-w: 240px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbars ─────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.09); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+/* ── Header ─────────────────────────────────────────────────────── */
+.header {
+  padding: 26px 48px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -60px;
+  width: 480px; height: 380px;
+  background: radial-gradient(ellipse, rgba(15,212,184,0.055) 0%, transparent 65%);
+  pointer-events: none;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 30%;
+  width: 350px; height: 280px;
+  background: radial-gradient(ellipse, rgba(96,165,250,0.04) 0%, transparent 65%);
+  pointer-events: none;
+}
+.header-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.sdg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 13px;
+  background: rgba(15,212,184,0.09);
+  border: 1px solid rgba(15,212,184,0.22);
+  border-radius: 100px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #0fd4b8;
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 13px;
+}
+.sdg-badge svg { width: 11px; height: 11px; }
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(19px, 3.2vw, 32px);
+  line-height: 1.22;
+  color: #f1f5f9;
+  max-width: 600px;
+}
+h1 em { font-style: italic; color: var(--country-accent); }
+.header-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.01em;
+}
+.chip svg { width: 12px; height: 12px; opacity: 0.65; flex-shrink: 0; }
+.chip strong { color: var(--text); }
+
+.header-stats {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.stat-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 14px 20px;
+  min-width: 82px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--country-accent);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+/* ── Country Bar ────────────────────────────────────────────────── */
+.country-bar {
+  display: flex;
+  padding: 0 48px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  gap: 2px;
+}
+.ctab {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 22px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color .2s;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+.ctab:hover { color: var(--text-dim); }
+.ctab.active { color: var(--text); border-bottom-color: var(--country-accent); }
+.ctab-icon {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.03em;
+  background: rgba(255,255,255,0.055);
+  color: var(--muted);
+  transition: all .2s;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+.ctab.active .ctab-icon {
+  background: color-mix(in srgb, var(--country-accent) 16%, transparent);
+  color: var(--country-accent);
+  border-color: color-mix(in srgb, var(--country-accent) 30%, transparent);
+}
+.ctab-info { display: flex; flex-direction: column; }
+.ctab-name { font-size: 13px; }
+.ctab-region {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+  font-family: 'DM Mono', monospace;
+  margin-top: 1px;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────── */
+.main {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  height: calc(100vh - 152px);
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 14px 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-label {
+  padding: 10px 18px 5px;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+.fig-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 18px;
+  cursor: pointer;
+  transition: background .15s;
+  border-left: 2px solid transparent;
+  margin: 0 4px;
+  border-radius: 0 8px 8px 0;
+}
+.fig-btn:hover { background: rgba(255,255,255,0.04); }
+.fig-btn.active {
+  background: color-mix(in srgb, var(--country-accent) 8%, transparent);
+  border-left-color: var(--country-accent);
+}
+.fig-icon {
+  width: 28px; height: 28px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: all .15s;
+}
+.fig-icon svg { width: 13px; height: 13px; }
+.fig-btn.active .fig-icon {
+  background: color-mix(in srgb, var(--country-accent) 14%, transparent);
+  color: var(--country-accent);
+}
+.fig-info { flex: 1; min-width: 0; }
+.fig-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.fig-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fig-btn.active .fig-name { color: var(--country-accent); }
+
+/* ── Content ────────────────────────────────────────────────────── */
+.content {
+  padding: 28px 36px 36px;
+  overflow-y: auto;
+}
+
+/* ── Figure Header ──────────────────────────────────────────────── */
+.fig-header { margin-bottom: 22px; }
+.fig-header-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.fig-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--country-accent);
+  background: color-mix(in srgb, var(--country-accent) 10%, transparent);
+  padding: 3px 10px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--country-accent) 28%, transparent);
+  flex-shrink: 0;
+}
+.fig-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+.fig-breadcrumb svg { width: 11px; height: 11px; opacity: 0.45; }
+.fig-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  color: #f1f5f9;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+.fig-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  max-width: 680px;
+}
+
+/* ── Progress bar ───────────────────────────────────────────────── */
+.fig-progress {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 14px;
+}
+.prog-seg {
+  height: 3px;
+  flex: 1;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background .25s;
+}
+.prog-seg:hover { background: rgba(255,255,255,0.2); }
+.prog-seg.active { background: var(--country-accent); }
+.prog-seg.visited { background: color-mix(in srgb, var(--country-accent) 38%, transparent); }
+
+/* ── Image ──────────────────────────────────────────────────────── */
+.img-wrapper { position: relative; margin-bottom: 18px; }
+.img-container {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color .25s;
+}
+.img-container:hover { border-color: var(--border-bright); }
+.img-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: zoom-in;
+  transition: transform .35s ease;
+}
+.img-container:hover img { transform: scale(1.008); }
+
+.img-actions {
+  position: absolute;
+  top: 12px; right: 12px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.img-wrapper:hover .img-actions { opacity: 1; }
+.img-action-btn {
+  width: 34px; height: 34px;
+  background: rgba(0,0,0,0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #e2e8f0;
+  text-decoration: none;
+  transition: background .15s, border-color .15s;
+}
+.img-action-btn:hover {
+  background: rgba(0,0,0,0.9);
+  border-color: rgba(255,255,255,0.25);
+}
+.img-action-btn svg { width: 14px; height: 14px; }
+
+/* ── Nav row ────────────────────────────────────────────────────── */
+.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  font-family: 'Inter', sans-serif;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.nav-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--country-accent) 50%, transparent);
+  color: var(--text);
+  background: var(--card-hover);
+}
+.nav-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+.nav-btn svg { width: 14px; height: 14px; }
+
+/* ── Overview ───────────────────────────────────────────────────── */
+.overview-header { margin-bottom: 22px; }
+.overview-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px;
+  color: #f1f5f9;
+  margin-bottom: 6px;
+}
+.overview-subtitle { font-size: 13px; color: var(--text-dim); line-height: 1.5; max-width: 600px; }
+
+.country-context {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.ctx-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: border-color .2s;
+}
+.ctx-card:hover { border-color: var(--border-bright); }
+.ctx-icon {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--country-accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--country-accent) 22%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--country-accent);
+  flex-shrink: 0;
+}
+.ctx-icon svg { width: 16px; height: 16px; }
+.ctx-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 3px;
+}
+.ctx-value { font-size: 14px; font-weight: 600; color: var(--text); }
+.ctx-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.ov-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .22s, transform .22s, box-shadow .22s;
+}
+.ov-card:hover {
+  border-color: color-mix(in srgb, var(--country-accent) 45%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+.ov-thumb {
+  position: relative;
+  height: 148px;
+  overflow: hidden;
+}
+.ov-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .32s ease;
+}
+.ov-card:hover .ov-thumb img { transform: scale(1.05); }
+.ov-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 45%, rgba(8,9,14,0.55) 100%);
+}
+.ov-card-label { padding: 10px 14px 13px; }
+.ov-fig-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--country-accent);
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ov-fig-num svg { width: 11px; height: 11px; }
+.ov-card-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.ov-card-desc {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+/* ── Lightbox ───────────────────────────────────────────────────── */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 92vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.7);
+}
+.lb-close {
+  position: fixed;
+  top: 18px; right: 20px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #e2e8f0;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s;
+  z-index: 10000;
+}
+.lb-close:hover { background: rgba(255,255,255,0.16); }
+.lb-close svg { width: 15px; height: 15px; }
+.lb-caption {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15,17,26,0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 7px 18px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+  white-space: nowrap;
+  z-index: 10000;
+}
+.lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #e2e8f0;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s;
+  z-index: 10000;
+}
+.lb-nav:hover { background: rgba(255,255,255,0.15); }
+.lb-nav svg { width: 18px; height: 18px; }
+#lb-prev { left: 18px; }
+#lb-next { right: 18px; }
+
+/* ── Divider ────────────────────────────────────────────────────── */
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 28px 0;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+@media (max-width: 920px) {
+  .main { grid-template-columns: 1fr; height: auto; }
+  .sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 8px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    gap: 3px;
+  }
+  .fig-btn { border-left: none; border-radius: 8px; margin: 0; padding: 7px 10px; }
+  .sidebar-label { display: none; }
+  .content { height: auto; padding: 18px 16px; }
+  .overview-grid { grid-template-columns: repeat(2, 1fr); }
+  .country-context { grid-template-columns: 1fr 1fr; }
+  .country-bar { padding: 0 16px; }
+  .header { padding: 20px 16px 18px; }
+  .header-stats { display: none; }
+  .ctab { padding: 12px 16px; }
+  .fig-info { display: none; }
+}
+@media (max-width: 560px) {
+  .overview-grid { grid-template-columns: 1fr; }
+  .country-context { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLB()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <button class="lb-nav" id="lb-prev" onclick="lbNav(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <img id="lb-img" src="" alt=""/>
+  <button class="lb-nav" id="lb-next" onclick="lbNav(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <div class="lb-caption" id="lb-caption"></div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="sdg-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        SDG 11 · Sustainable Cities &amp; Communities
+      </div>
+      <h1>Spatially-Enabled Assessment of<br/><em>Urban Sustainability Index</em></h1>
+      <div class="header-chips">
+        <div class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <strong>4</strong>&nbsp;Cities Analysed
+        </div>
+        <div class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <strong>9</strong>&nbsp;Figures per City
+        </div>
+        <div class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07"/></svg>
+          LISA · Gi* · MAUP · USI
+        </div>
+        <div class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          Sentinel-2 · VIIRS · PM2.5 · LST
+        </div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-card">
+        <div class="stat-num">4</div>
+        <div class="stat-label">Cities</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">36</div>
+        <div class="stat-label">Figures</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="font-size:16px;padding-top:4px">SDG 11</div>
+        <div class="stat-label">Goal</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Country tabs -->
+<div class="country-bar" id="countryBar"></div>
+
+<!-- Main -->
+<div class="main">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────────────────────────────────────────
+
+const COUNTRIES = ['Thailand', 'Bolivia', 'South_Africa', 'Dodoma'];
+
+const COUNTRY_META = {
+  Thailand: {
+    abbr: 'TH', name: 'Thailand', region: 'Southeast Asia',
+    color: '#0fd4b8',
+    desc: 'Rapidly urbanising Southeast Asian city exhibiting vegetation loss, rising land surface temperatures, and increasing PM2.5 concentrations in peri-urban zones.',
+    dataYear: '2020 – 2023', projection: 'WGS 84 / UTM Zone 47N', sensors: 'Sentinel-2 · VIIRS · MODIS',
+  },
+  Bolivia: {
+    abbr: 'BO', name: 'Bolivia', region: 'South America',
+    color: '#f97316',
+    desc: 'High-altitude Andean city with complex urban sprawl, limited green infrastructure, and spatially uneven access to urban services across socioeconomic gradients.',
+    dataYear: '2020 – 2023', projection: 'WGS 84 / UTM Zone 19S', sensors: 'Sentinel-2 · VIIRS · MODIS',
+  },
+  South_Africa: {
+    abbr: 'ZA', name: 'South Africa', region: 'Southern Africa',
+    color: '#60a5fa',
+    desc: 'Major metropolitan area characterised by stark spatial inequality — stark contrasts in NDVI, LST, and accessibility are visible between affluent and under-resourced neighbourhoods.',
+    dataYear: '2020 – 2023', projection: 'WGS 84 / UTM Zone 34S', sensors: 'Sentinel-2 · VIIRS · MODIS',
+  },
+  Dodoma: {
+    abbr: 'TZ', name: 'Tanzania', region: 'East Africa · Dodoma',
+    color: '#a78bfa',
+    desc: 'Administrative capital of Tanzania undergoing rapid urban expansion. Low baseline greenery and limited infrastructure accessibility characterise peripheral growth zones.',
+    dataYear: '2020 – 2023', projection: 'WGS 84 / UTM Zone 36S', sensors: 'Sentinel-2 · VIIRS · MODIS',
+  },
+};
+
+const FIG_META = {
+  Fig1_Indicators_Raw: {
+    label: 'Fig 1', title: 'Raw Indicators', icon: 'layers',
+    desc: 'Four raw spatial indicator maps — NDVI (vegetation cover), LST (land surface temperature), Night Lights (NTL, proxy for built-up density), and PM2.5 (particulate matter) — representing the core input layers for the Urban Sustainability Index.',
+  },
+  Fig2_Indicators_Normalised: {
+    label: 'Fig 2', title: 'Normalised Indicators', icon: 'sliders',
+    desc: 'Min-max normalised versions of all four indicator layers scaled to [0, 1], enabling cross-indicator comparison and weighted composite score computation without unit bias.',
+  },
+  Fig3_USI_Comparison: {
+    label: 'Fig 3', title: 'USI Comparison', icon: 'barChart',
+    desc: 'Urban Sustainability Index (USI) composite score — a weighted aggregation of normalised NDVI (+), LST (−), NTL (−), and PM2.5 (−) — displayed across the study area with cross-scenario comparison panels.',
+  },
+  Fig4_LISA_Clusters: {
+    label: 'Fig 4', title: 'LISA Clusters', icon: 'grid',
+    desc: 'Local Indicators of Spatial Association (LISA) analysis identifying statistically significant spatial clusters: High–High (sustainability hotspots), Low–Low (coldspots), High–Low, and Low–High spatial outliers.',
+  },
+  Fig5_GiStar_Hotspots: {
+    label: 'Fig 5', title: 'Gi* Hotspots', icon: 'zap',
+    desc: 'Getis-Ord Gi* statistic map revealing statistically significant hotspots (concentrations of high USI values) and coldspots (low USI clusters) using distance-weighted spatial analysis.',
+  },
+  Fig6_Spatial_Summary: {
+    label: 'Fig 6', title: 'Spatial Summary', icon: 'map',
+    desc: 'Integrated spatial distribution summary combining USI scores, density-weighted maps, and zonal statistics to provide a holistic overview of the urban sustainability landscape.',
+  },
+  Fig7_Statistics_Table: {
+    label: 'Fig 7', title: 'Statistics Table', icon: 'table',
+    desc: 'Tabulated descriptive statistics (mean, standard deviation, min, max, quartiles) for all indicators alongside global spatial autocorrelation metrics: Moran\'s I, z-score, and p-value.',
+  },
+  Fig8_Accessibility: {
+    label: 'Fig 8', title: 'Accessibility', icon: 'navigation',
+    desc: 'Spatial accessibility index quantifying proximity and reachability to key urban services — including healthcare, education, markets, and green spaces — across the study area using network-based distance measures.',
+  },
+  Fig9_MAUP_Sensitivity: {
+    label: 'Fig 9', title: 'MAUP Sensitivity', icon: 'activity',
+    desc: 'Modifiable Areal Unit Problem (MAUP) sensitivity analysis evaluating how USI composite scores and spatial autocorrelation statistics vary across different spatial scales and zoning configurations.',
+  },
+};
+
+const FIGS = Object.keys(FIG_META);
+
+// ──────────────────────────────────────────────────────────────────────────────
+// SVG ICONS
+// ──────────────────────────────────────────────────────────────────────────────
+const IC = {
+  layers:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  sliders:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`,
+  barChart:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`,
+  grid:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+  zap:        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  map:        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+  table:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>`,
+  navigation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+  activity:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  overview:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+  chevL:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>`,
+  chevR:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>`,
+  chevRSm:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>`,
+  zoomIn:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`,
+  download:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  mapPin:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  calendar:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  database:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+};
+
+// ──────────────────────────────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────────────────────────────
+let activeCountry = 'Thailand';
+let activeFig = null;
+const visited = new Set();
+
+// ──────────────────────────────────────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────────────────────────────────────
+function accent(c) { return COUNTRY_META[c]?.color || '#0fd4b8'; }
+function setAccent(c) { document.documentElement.style.setProperty('--country-accent', accent(c)); }
+function imgSrc(country, fig) { return `${country}/${fig}.png`; }
+function shortDesc(desc, words = 9) { return desc.split(' ').slice(0, words).join(' ') + '…'; }
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RENDER — COUNTRY BAR
+// ──────────────────────────────────────────────────────────────────────────────
+function renderCountryBar() {
+  document.getElementById('countryBar').innerHTML = COUNTRIES.map(c => {
+    const m = COUNTRY_META[c];
+    return `<div class="ctab ${c === activeCountry ? 'active' : ''}"
+               style="--country-accent:${m.color}"
+               onclick="selectCountry('${c}')">
+      <div class="ctab-icon">${m.abbr}</div>
+      <div class="ctab-info">
+        <span class="ctab-name">${m.name}</span>
+        <span class="ctab-region">${m.region}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RENDER — SIDEBAR
+// ──────────────────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  document.getElementById('sidebar').innerHTML = `
+    <div class="sidebar-label">View</div>
+    <div class="fig-btn ${activeFig === null ? 'active' : ''}" onclick="selectFig(null)">
+      <div class="fig-icon">${IC.overview}</div>
+      <div class="fig-info"><div class="fig-name">Overview</div></div>
+    </div>
+    <div class="sidebar-label" style="margin-top:6px">Figures</div>
+    ${FIGS.map(f => {
+      const m = FIG_META[f];
+      return `<div class="fig-btn ${f === activeFig ? 'active' : ''}" onclick="selectFig('${f}')">
+        <div class="fig-icon">${IC[m.icon] || IC.layers}</div>
+        <div class="fig-info">
+          <div class="fig-num">${m.label}</div>
+          <div class="fig-name">${m.title}</div>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RENDER — OVERVIEW
+// ──────────────────────────────────────────────────────────────────────────────
+function renderOverview(el) {
+  const cm = COUNTRY_META[activeCountry];
+  el.innerHTML = `
+    <div class="overview-header">
+      <div class="fig-header-top" style="margin-bottom:10px">
+        <span class="fig-tag">${cm.name}</span>
+        <span style="font-size:11.5px;color:var(--muted);font-family:'DM Mono',monospace">${cm.region}</span>
+      </div>
+      <div class="overview-title">All Figures — Overview</div>
+      <div class="overview-subtitle">${cm.desc}</div>
+    </div>
+
+    <div class="country-context">
+      <div class="ctx-card">
+        <div class="ctx-icon">${IC.mapPin}</div>
+        <div>
+          <div class="ctx-label">Location</div>
+          <div class="ctx-value">${cm.name}</div>
+          <div class="ctx-sub">${cm.region}</div>
+        </div>
+      </div>
+      <div class="ctx-card">
+        <div class="ctx-icon">${IC.calendar}</div>
+        <div>
+          <div class="ctx-label">Data Period</div>
+          <div class="ctx-value">${cm.dataYear}</div>
+          <div class="ctx-sub">${cm.projection}</div>
+        </div>
+      </div>
+      <div class="ctx-card">
+        <div class="ctx-icon">${IC.database}</div>
+        <div>
+          <div class="ctx-label">Remote Sensing</div>
+          <div class="ctx-value" style="font-size:12px">${cm.sensors}</div>
+          <div class="ctx-sub">PM2.5 · LST · NDVI · NTL</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      ${FIGS.map(f => {
+        const m = FIG_META[f];
+        return `<div class="ov-card" onclick="selectFig('${f}')">
+          <div class="ov-thumb">
+            <img src="${imgSrc(activeCountry, f)}" alt="${m.title}" loading="lazy"/>
+            <div class="ov-overlay"></div>
+          </div>
+          <div class="ov-card-label">
+            <div class="ov-fig-num">${IC[m.icon] || IC.layers} ${m.label}</div>
+            <div class="ov-card-name">${m.title}</div>
+            <div class="ov-card-desc">${shortDesc(m.desc, 10)}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RENDER — SINGLE FIGURE
+// ──────────────────────────────────────────────────────────────────────────────
+function renderFig(el, fig) {
+  const m = FIG_META[fig];
+  const cm = COUNTRY_META[activeCountry];
+  const src = imgSrc(activeCountry, fig);
+  const idx = FIGS.indexOf(fig);
+  const prev = idx > 0 ? FIGS[idx - 1] : null;
+  const next = idx < FIGS.length - 1 ? FIGS[idx + 1] : null;
+  visited.add(fig);
+
+  const progress = FIGS.map((f, i) => {
+    let cls = f === fig ? 'active' : visited.has(f) ? 'visited' : '';
+    return `<div class="prog-seg ${cls}" title="${FIG_META[f].title}" onclick="selectFig('${f}')"></div>`;
+  }).join('');
+
+  const caption = `${m.label} — ${m.title}  ·  ${cm.name}`;
+
+  el.innerHTML = `
+    <div class="fig-header">
+      <div class="fig-progress">${progress}</div>
+      <div class="fig-header-top">
+        <span class="fig-tag">${m.label}</span>
+        <div class="fig-breadcrumb">
+          ${IC.chevRSm}
+          <span>${cm.name}</span>
+          ${IC.chevRSm}
+          <span style="color:var(--text-dim)">${m.title}</span>
+        </div>
+      </div>
+      <div class="fig-title">${m.title}</div>
+      <div class="fig-desc">${m.desc}</div>
+    </div>
+
+    <div class="img-wrapper">
+      <div class="img-container">
+        <img src="${src}" alt="${m.title}"
+             onclick="openLB('${src}', '${caption.replace(/'/g, "\\'")}', ${idx})"/>
+      </div>
+      <div class="img-actions">
+        <div class="img-action-btn" title="Zoom in"
+             onclick="openLB('${src}', '${caption.replace(/'/g, "\\'")}', ${idx})">
+          ${IC.zoomIn}
+        </div>
+        <a class="img-action-btn" href="${src}" download="${activeCountry}_${fig}.png"
+           title="Download PNG" onclick="event.stopPropagation()">
+          ${IC.download}
+        </a>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="selectFig('${prev}')" ${!prev ? 'disabled' : ''}>
+        ${IC.chevL}
+        <span>${prev ? FIG_META[prev].title : 'Previous'}</span>
+      </button>
+      <button class="nav-btn" onclick="selectFig(null)">
+        ${IC.overview}
+        <span>Overview</span>
+      </button>
+      <button class="nav-btn" onclick="selectFig('${next}')" ${!next ? 'disabled' : ''}>
+        <span>${next ? FIG_META[next].title : 'Next'}</span>
+        ${IC.chevR}
+      </button>
+    </div>`;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// LIGHTBOX
+// ──────────────────────────────────────────────────────────────────────────────
+let lbFigIdx = null;
+
+function openLB(src, caption, figIdx) {
+  lbFigIdx = figIdx ?? null;
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-caption').textContent = caption || '';
+  document.getElementById('lightbox').classList.add('open');
+  const hasPrev = lbFigIdx !== null && lbFigIdx > 0;
+  const hasNext = lbFigIdx !== null && lbFigIdx < FIGS.length - 1;
+  document.getElementById('lb-prev').style.display = hasPrev ? '' : 'none';
+  document.getElementById('lb-next').style.display = hasNext ? '' : 'none';
+}
+
+function lbNav(dir) {
+  if (lbFigIdx === null) return;
+  const newIdx = lbFigIdx + dir;
+  if (newIdx < 0 || newIdx >= FIGS.length) return;
+  const fig = FIGS[newIdx];
+  const m = FIG_META[fig];
+  const cm = COUNTRY_META[activeCountry];
+  openLB(imgSrc(activeCountry, fig), `${m.label} — ${m.title}  ·  ${cm.name}`, newIdx);
+}
+
+function closeLB() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lb-img').src = '';
+  lbFigIdx = null;
+}
+
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) closeLB(); });
+
+// ──────────────────────────────────────────────────────────────────────────────
+// ACTIONS
+// ──────────────────────────────────────────────────────────────────────────────
+function selectCountry(c) {
+  activeCountry = c;
+  visited.clear();
+  setAccent(c);
+  renderCountryBar();
+  renderSidebar();
+  renderContent();
+}
+
+function selectFig(f) {
+  activeFig = f;
+  renderSidebar();
+  renderContent();
+  document.getElementById('content').scrollTop = 0;
+}
+
+function renderContent() {
+  const el = document.getElementById('content');
+  activeFig === null ? renderOverview(el) : renderFig(el, activeFig);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// KEYBOARD
+// ──────────────────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lightbox').classList.contains('open');
+  if (e.key === 'Escape') { if (lb) closeLB(); return; }
+  if (lb) {
+    if (e.key === 'ArrowRight') lbNav(1);
+    if (e.key === 'ArrowLeft')  lbNav(-1);
+    return;
+  }
+  if (activeFig !== null) {
+    const idx = FIGS.indexOf(activeFig);
+    if (e.key === 'ArrowRight' && idx < FIGS.length - 1) selectFig(FIGS[idx + 1]);
+    if (e.key === 'ArrowLeft'  && idx > 0)               selectFig(FIGS[idx - 1]);
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────────────────────────
+setAccent(activeCountry);
+renderCountryBar();
+renderSidebar();
+renderContent();
+</script>
+</body>
+</html>
